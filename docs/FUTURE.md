@@ -1,33 +1,45 @@
 # Future Work
 
-Tracked follow-ups beyond the completed Phase 1–9 CLI plan.
+Roadmap beyond the completed Phase 1–9 plan and post-phase Steps 1–4 (`0.13.0`).
+Full product narrative: [GUIDE.md](GUIDE.md).
 
-## Secure credential storage
+## Done (do not re-plan)
 
-### Status (done)
+- [x] Modular Dart CLI (`mobile-deploy`) for Flutter + GitLab + Fastlane
+- [x] Detection, `mobile_deploy.yaml`, generators, setup/validate/doctor/status
+- [x] Android Play + iOS TestFlight deploy paths
+- [x] OS-backed credential storage (`native_storage`) as default for `auth login`
+- [x] Plaintext credential file only after explicit opt-in
+- [x] `deploy --wait`, CI/Fastlane hardening, smoke + install docs
+- [x] UX polish (status/doctor, exit codes, non-interactive login)
+- [x] Play tracks, TestFlight groups, flavor/scheme UX, `deploy --track`, pipeline `rollback`
 
-- [x] OS-backed `CredentialStore` via `native_storage` (`OsSecureCredentialStore`)
-  - macOS Keychain
-  - Windows Credential Manager / Security APIs
-  - Linux libsecret / Secret Service
-- [x] Secure storage is the **default** for `auth login`
-- [x] Plaintext file storage remains opt-in only (`--allow-insecure-storage` or
-      interactive confirmation when secure storage is unavailable)
-- [x] Existing login/logout/status flows keep working with mocks in tests
-- [x] Tokens never appear in logs, exceptions, or `mobile_deploy.yaml`
+## Planned next
 
-Fallback location (insecure only): `~/.mobile-deploy/credentials.json`
+### Near-term (validate in production)
 
-### Still optional later
+- [ ] Run [SMOKE.md](SMOKE.md) on at least one real Android + one real iOS GitLab project
+- [ ] Tune runner tags / Fastlane/Match docs from those failures
+
+### Auth & credentials
 
 - [ ] OAuth login in addition to PAT
 - [ ] Automatic one-time migration prompt when only legacy plaintext credentials exist
-- [ ] Store-level Play track demotion / TestFlight build expire (beyond pipeline retry)
-- [ ] Web dashboard integration
 
-### Forever rules
+### Distribution depth
+
+- [ ] Store-level Play track demotion / previous-version rollback helpers
+- [ ] TestFlight build expire / more group management beyond Fastlane `groups:`
+
+### Platform product
+
+- [ ] Web dashboard / backend that drives this CLI as the engine
+- [ ] Broader packaging: pub.dev, GitHub Releases, Homebrew-style tap
+
+## Forever rules
 
 - no token printing
 - no secrets in `mobile_deploy.yaml`
 - pipeline secret guidance via GitLab masked/protected CI variables
 - warnings that job code can still read CI variables
+- honest stubs: do not claim store rollback when only pipeline retry/cancel exists

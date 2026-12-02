@@ -1,35 +1,57 @@
 # mobile-deploy
 
-CLI engine that simplifies Flutter mobile CI/CD configuration for GitLab and Fastlane.
+CLI engine that simplifies Flutter mobile CI/CD configuration for **GitLab** and **Fastlane**.
+
+**Current version:** `0.13.0`  
+**Repository:** [https://github.com/Surajshr/ci_cd_core](https://github.com/Surajshr/ci_cd_core)
+
+## Documentation
+
+| Doc | Description |
+|-----|-------------|
+| **[docs/GUIDE.md](docs/GUIDE.md)** | What we built, how to use it, live projects, future plan |
+| [docs/INSTALL.md](docs/INSTALL.md) | Install, packaging, exit codes |
+| [docs/SMOKE.md](docs/SMOKE.md) | Real-project smoke checklist |
+| [docs/FUTURE.md](docs/FUTURE.md) | Roadmap and security forever-rules |
+| [docs/README.md](docs/README.md) | Docs index |
 
 ## Status
 
-**Phase 9 complete.** Post-phase: secure auth, deploy harden, UX polish,
-Play tracks / TestFlight groups / flavors UX, and pipeline rollback helpers.
+Phases **1–9** and post-phase Steps **1–4** are complete:
 
-See [docs/SMOKE.md](docs/SMOKE.md), [docs/INSTALL.md](docs/INSTALL.md), and
-[docs/FUTURE.md](docs/FUTURE.md).
+- Secure OS credential storage
+- Deploy wait + CI/Fastlane hardening
+- Status/doctor UX and install docs
+- Play tracks, TestFlight groups, flavors/schemes, pipeline rollback
 
-## Requirements
-
-- Dart SDK `^3.13.7`
-
-## Install
+## Quick start
 
 ```bash
 dart pub get
 dart run bin/mobile_deploy.dart --help
-```
 
-Activate globally from this package:
-
-```bash
+# Or activate globally
 dart pub global activate --source path .
 mobile-deploy --help
 ```
 
-More packaging/CI notes: [docs/INSTALL.md](docs/INSTALL.md). Real-project
-checklist: [docs/SMOKE.md](docs/SMOKE.md).
+On a Flutter app:
+
+```bash
+mobile-deploy status
+mobile-deploy init
+mobile-deploy auth login
+mobile-deploy setup
+mobile-deploy doctor
+mobile-deploy deploy --platform android --dry-run
+mobile-deploy deploy --platform android --wait
+```
+
+Full walkthrough: [docs/GUIDE.md](docs/GUIDE.md).
+
+## Requirements
+
+- Dart SDK `^3.13.7`
 
 ## Commands
 
@@ -47,6 +69,9 @@ mobile-deploy setup --force
 mobile-deploy setup --no-interactive --project-id 123 --skip-variables
 mobile-deploy setup --android-key-file ./play.json
 mobile-deploy setup --android-keystore-file ./upload.jks --android-key-alias upload
+mobile-deploy setup --android-distribution beta --android-flavor prod
+mobile-deploy setup --ios-scheme Runner --testflight-groups "QA,Beta"
+mobile-deploy setup --match-git-url git@gitlab.com:org/certs.git
 mobile-deploy validate
 mobile-deploy validate --remote
 mobile-deploy doctor
@@ -61,9 +86,6 @@ mobile-deploy deploy --ref main
 mobile-deploy rollback
 mobile-deploy rollback --pipeline-id 99
 mobile-deploy rollback --cancel
-mobile-deploy setup --android-distribution beta --android-flavor prod
-mobile-deploy setup --ios-scheme Runner --testflight-groups "QA,Beta"
-mobile-deploy setup --match-git-url git@gitlab.com:org/certs.git
 mobile-deploy auth login
 mobile-deploy auth login --host https://gitlab.example.com
 mobile-deploy auth login --allow-insecure-storage
@@ -112,7 +134,7 @@ dart test
 ## Security
 
 Secrets must never appear in `mobile_deploy.yaml`, logs, exceptions, or
-diagnostics. Credential storage and GitLab auth arrive in Phase 4.
+diagnostics. Prefer GitLab masked/protected CI variables for deploy secrets.
 
 ## License
 

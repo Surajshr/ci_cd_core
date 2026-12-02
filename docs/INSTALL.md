@@ -1,5 +1,7 @@
 # Install & packaging
 
+Narrative guide (what / how / live / future): [GUIDE.md](GUIDE.md).
+
 ## Requirements
 
 - Dart SDK `^3.13.7`

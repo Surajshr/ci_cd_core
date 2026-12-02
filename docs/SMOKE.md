@@ -3,6 +3,8 @@
 Use this after `init` / `setup` on a real Flutter + GitLab repo before trusting
 `mobile-deploy deploy`.
 
+Narrative guide (what / how / live / future): [GUIDE.md](GUIDE.md).
+
 ## 1. Local readiness
 
 ```bash
