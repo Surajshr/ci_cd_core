@@ -35,19 +35,23 @@ dart pub global activate --source path .
 mobile-deploy --help
 ```
 
-On a Flutter app:
+### New laptop / another live project
 
 ```bash
-mobile-deploy status
-mobile-deploy init
+# Once per machine — install CLI from this repo
+git clone https://github.com/Surajshr/ci_cd_core.git
+cd ci_cd_core && dart pub get && dart pub global activate --source path .
+
+# Then in your Flutter app (any project)
+cd path/to/flutter/app
 mobile-deploy auth login
-mobile-deploy setup
+mobile-deploy init && mobile-deploy setup   # skip if already configured
 mobile-deploy doctor
-mobile-deploy deploy --platform android --dry-run
 mobile-deploy deploy --platform android --wait
 ```
 
-Full walkthrough: [docs/GUIDE.md](docs/GUIDE.md).
+Full walkthrough: [docs/GUIDE.md](docs/GUIDE.md)
+(sections **New laptop / new device** and **New live Flutter project**).
 
 ## Requirements
 

@@ -5,6 +5,10 @@ Use this after `init` / `setup` on a real Flutter + GitLab repo before trusting
 
 Narrative guide (what / how / live / future): [GUIDE.md](GUIDE.md).
 
+If this is a **new device**, install the CLI first
+([INSTALL.md](INSTALL.md) → “New machine”, or [GUIDE.md](GUIDE.md) →
+“New laptop / new device”), then `mobile-deploy auth login` on that machine.
+
 ## 1. Local readiness
 
 ```bash

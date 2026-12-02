@@ -89,6 +89,69 @@ mobile-deploy --help
 
 Details: [INSTALL.md](INSTALL.md).
 
+### New laptop / new device (first-time setup)
+
+There is **no** pub.dev binary yet. On every new machine you must install the
+CLI from this GitHub repo once, then use it against any Flutter app.
+
+```bash
+# 1) Install Dart SDK ^3.13.7 on the machine
+
+# 2) Get the CLI source (clone once per machine — not into each Flutter app)
+git clone https://github.com/Surajshr/ci_cd_core.git
+cd ci_cd_core
+git checkout main   # or docs/project-documentation if you need latest docs branch
+
+# 3) Install dependencies and put `mobile-deploy` on PATH
+dart pub get
+dart pub global activate --source path .
+
+# 4) Confirm
+mobile-deploy --version
+mobile-deploy --help
+```
+
+Notes:
+
+- You only clone **ci_cd_core** to install the tool. You do **not** copy this
+  repo into every Flutter project.
+- Auth credentials do **not** travel with the clone. On the new machine run
+  `mobile-deploy auth login` again (OS secure storage is per device).
+- Optional instead of git: download the ZIP from GitHub, unzip, then the same
+  `dart pub get` + `dart pub global activate --source path .` steps.
+
+### New live Flutter project (same or new machine)
+
+After the CLI is installed on the machine:
+
+```bash
+# 1) Open the Flutter app (your app repo — not ci_cd_core)
+cd path/to/your/flutter/app
+
+# 2) If this machine is new, log in once
+mobile-deploy auth login
+
+# 3) Bootstrap this app
+mobile-deploy status
+mobile-deploy init
+mobile-deploy setup
+# commit generated .gitlab-ci.yml / fastlane/ when ready
+
+# 4) Ensure GitLab CI variables exist for this GitLab project
+#    (Play JSON, keystore, ASC key, Match, etc.)
+
+# 5) Verify and deploy
+mobile-deploy doctor
+mobile-deploy validate --remote
+mobile-deploy deploy --platform android --dry-run
+mobile-deploy deploy --platform android --wait
+```
+
+If the app already has `mobile_deploy.yaml` + CI/Fastlane from another machine,
+you usually only need: install CLI → `auth login` → `doctor` / `deploy`.
+
+Full live checklist: [SMOKE.md](SMOKE.md).
+
 ### Typical developer flow
 
 ```bash

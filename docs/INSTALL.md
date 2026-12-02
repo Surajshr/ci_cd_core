@@ -7,6 +7,34 @@ Narrative guide (what / how / live / future): [GUIDE.md](GUIDE.md).
 - Dart SDK `^3.13.7`
 - Network access to your GitLab instance for auth/setup/deploy
 
+## New machine (clone once, then activate)
+
+On a laptop/device that does not have `mobile-deploy` yet:
+
+```bash
+# Requires Dart SDK ^3.13.7
+git clone https://github.com/Surajshr/ci_cd_core.git
+cd ci_cd_core
+dart pub get
+dart pub global activate --source path .
+mobile-deploy --version
+```
+
+Ensure the pub cache `bin` directory is on your `PATH`.
+
+Then use the CLI inside your Flutter apps (do not clone this repo into each app):
+
+```bash
+cd path/to/flutter/app
+mobile-deploy auth login    # required once per machine
+mobile-deploy init          # if the app is not configured yet
+mobile-deploy setup
+mobile-deploy doctor
+mobile-deploy deploy --platform android --dry-run
+```
+
+See [GUIDE.md](GUIDE.md) → “New laptop / new device” and “New live Flutter project”.
+
 ## Local run (from this repo)
 
 ```bash
