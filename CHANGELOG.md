@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-02
+
+### Added
+
+- `status` deploy readiness section with concrete next actions.
+- Validation/doctor summary counts and next-step hints.
+- `doctor --strict` for CI (non-zero on failures).
+- Non-interactive `auth login` requires `--token`.
+- Install/packaging notes (`docs/INSTALL.md`) and clearer exit codes.
+
+### Changed
+
+- Distinct exit codes: config `65`, not-implemented `70` (no longer shared `78`).
+
 ## [0.11.0] - 2026-12-02
 
 ### Added

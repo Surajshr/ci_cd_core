@@ -46,6 +46,15 @@ class LoginCommand extends MobileDeployCommand {
     var token = argResults?['token'] as String?;
 
     if (token == null || token.trim().isEmpty) {
+      if (!terminal.isInteractive) {
+        terminal.error(
+          'A GitLab token is required in non-interactive mode.',
+        );
+        terminal.writeln(
+          'Pass --token <pat>, or run interactively and paste the token.',
+        );
+        return ExitCodes.usage;
+      }
       terminal.writeln(
         'Create a GitLab personal access token with API access, then paste it.',
       );

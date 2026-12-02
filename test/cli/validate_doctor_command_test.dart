@@ -89,10 +89,17 @@ void main() {
     expect(code, ExitCodes.success);
     expect(out.toString(), contains('Doctor'));
     expect(out.toString(), contains('read-only'));
+    expect(out.toString(), contains('Summary:'));
     expect(
       File(p.join(tempDir.path, 'mobile_deploy.yaml')).existsSync(),
       isFalse,
     );
+  });
+
+  test('doctor --strict fails when diagnostics have failures', () async {
+    final code = await run(['doctor', '--strict', '-C', tempDir.path]);
+    expect(code, ExitCodes.config);
+    expect(out.toString(), contains('Summary:'));
   });
 }
 

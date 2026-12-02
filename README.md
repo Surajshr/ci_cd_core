@@ -4,17 +4,17 @@ CLI engine that simplifies Flutter mobile CI/CD configuration for GitLab and Fas
 
 ## Status
 
-**Phase 9 complete.** Post-phase hardening: OS secure auth storage, deploy
-`--wait` polling, stricter CI/Fastlane templates, and a real-project smoke
-checklist in [docs/SMOKE.md](docs/SMOKE.md).
+**Phase 9 complete.** Post-phase: secure auth, deploy `--wait`, CI harden,
+status/doctor readiness UX, and install docs.
 
-See [docs/FUTURE.md](docs/FUTURE.md) for remaining deferred follow-ups.
+See [docs/SMOKE.md](docs/SMOKE.md), [docs/INSTALL.md](docs/INSTALL.md), and
+[docs/FUTURE.md](docs/FUTURE.md).
 
 ## Requirements
 
 - Dart SDK `^3.13.7`
 
-## Install (local)
+## Install
 
 ```bash
 dart pub get
@@ -27,6 +27,9 @@ Activate globally from this package:
 dart pub global activate --source path .
 mobile-deploy --help
 ```
+
+More packaging/CI notes: [docs/INSTALL.md](docs/INSTALL.md). Real-project
+checklist: [docs/SMOKE.md](docs/SMOKE.md).
 
 ## Commands
 
@@ -48,6 +51,7 @@ mobile-deploy validate
 mobile-deploy validate --remote
 mobile-deploy doctor
 mobile-deploy doctor --remote
+mobile-deploy doctor --strict
 mobile-deploy deploy --platform android
 mobile-deploy deploy --platform android --wait
 mobile-deploy deploy --platform ios --wait --wait-timeout 60

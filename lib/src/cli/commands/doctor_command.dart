@@ -16,6 +16,11 @@ class DoctorCommand extends MobileDeployCommand {
         'remote',
         negatable: false,
         help: 'Also probe stored GitLab credentials against the API.',
+      )
+      ..addFlag(
+        'strict',
+        negatable: false,
+        help: 'Exit non-zero when doctor reports any failures.',
       );
   }
 
@@ -30,6 +35,7 @@ class DoctorCommand extends MobileDeployCommand {
   Future<int> run() async {
     final directory = argResults?['directory'] as String?;
     final remote = argResults?['remote'] as bool? ?? false;
+    final strict = argResults?['strict'] as bool? ?? false;
 
     ProjectInfo? info;
     try {
@@ -52,8 +58,13 @@ class DoctorCommand extends MobileDeployCommand {
     terminal.writeln(context.diagnosticService.format(report));
     terminal.writeln();
     terminal.muted('Doctor is read-only and does not modify your project.');
+    if (!strict) {
+      terminal.muted('Use --strict to fail CI when doctor reports failures.');
+    }
 
-    // Doctor always exits 0 unless unexpected errors occur; findings are informational.
+    if (strict && report.hasFailures) {
+      return ExitCodes.config;
+    }
     return ExitCodes.success;
   }
 }

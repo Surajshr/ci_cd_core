@@ -126,6 +126,8 @@ void main() {
     expect(text, contains('⚠ Android signing configuration missing'));
     expect(text, contains('✗ iOS deployment requires macOS runner'));
     expect(text, contains('Recommendation:'));
+    expect(text, contains('Summary: 1 passed, 1 warning(s), 1 failed'));
+    expect(text, contains('Next:'));
   });
 
   test('FlutterProjectValidator fails when not a flutter project', () async {

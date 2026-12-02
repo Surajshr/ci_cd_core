@@ -24,6 +24,15 @@ class Terminal {
   /// Whether ANSI colors are enabled.
   final bool colorEnabled;
 
+  /// Whether stdin looks interactive (TTY). Non-TTY sessions should avoid prompts.
+  bool get isInteractive {
+    try {
+      return _stdin.hasTerminal;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static bool _detectColor(IOSink sink) {
     if (Platform.environment.containsKey('NO_COLOR')) {
       return false;

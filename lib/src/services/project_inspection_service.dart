@@ -39,6 +39,13 @@ class ProjectInspectionService {
       username: gitlabUsername,
       baseUrl: gitlabBaseUrl,
     );
+    buffer.writeln();
+    _writeReadiness(
+      buffer,
+      info: info,
+      config: config,
+      loggedIn: gitlabLoggedIn,
+    );
 
     return buffer.toString().trimRight();
   }
@@ -150,6 +157,49 @@ class ProjectInspectionService {
     buffer.writeln('  Status: Authenticated');
     buffer.writeln('  User: ${_value(username)}');
     buffer.writeln('  Host: ${_value(baseUrl)}');
+  }
+
+  void _writeReadiness(
+    StringBuffer buffer, {
+    required ProjectInfo info,
+    required MobileDeployConfig? config,
+    required bool? loggedIn,
+  }) {
+    buffer.writeln('Deploy readiness:');
+    final blockers = <String>[];
+
+    if (config == null) {
+      blockers.add('Missing mobile_deploy.yaml — run: mobile-deploy init');
+    } else {
+      if (config.gitlab.projectId == null) {
+        blockers.add('GitLab project_id not set — run: mobile-deploy setup');
+      }
+      if (!config.deployment.android.enabled &&
+          !config.deployment.ios.enabled) {
+        blockers.add('No deployment platforms enabled in mobile_deploy.yaml');
+      }
+    }
+
+    if (!info.cicd.hasGitlabCi) {
+      blockers.add('Missing .gitlab-ci.yml — run: mobile-deploy setup');
+    }
+    if (!info.cicd.hasFastlane) {
+      blockers.add('Missing Fastlane — run: mobile-deploy setup');
+    }
+    if (loggedIn != true) {
+      blockers.add('Not authenticated — run: mobile-deploy auth login');
+    }
+
+    if (blockers.isEmpty) {
+      buffer.writeln('  Ready: Yes');
+      buffer.writeln('  Next: mobile-deploy deploy --dry-run');
+      return;
+    }
+
+    buffer.writeln('  Ready: No');
+    for (final blocker in blockers) {
+      buffer.writeln('  - $blocker');
+    }
   }
 
   String _detected(bool value) => value ? 'Detected' : 'Not detected';

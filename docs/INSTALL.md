@@ -1,0 +1,59 @@
+# Install & packaging
+
+## Requirements
+
+- Dart SDK `^3.13.7`
+- Network access to your GitLab instance for auth/setup/deploy
+
+## Local run (from this repo)
+
+```bash
+dart pub get
+dart run bin/mobile_deploy.dart --help
+dart run bin/mobile_deploy.dart --version
+```
+
+## Global activate (path)
+
+```bash
+dart pub global activate --source path .
+mobile-deploy --help
+```
+
+Ensure the pub cache `bin` directory is on your `PATH`.
+
+## CI / non-interactive
+
+Prefer explicit flags (no prompts):
+
+```bash
+mobile-deploy auth login --token "$GITLAB_TOKEN" --allow-insecure-storage
+mobile-deploy setup --no-interactive --project-id 123 --skip-variables -C "$APP_DIR"
+mobile-deploy validate -C "$APP_DIR"
+mobile-deploy doctor --strict -C "$APP_DIR"
+mobile-deploy deploy --platform android --dry-run -C "$APP_DIR"
+```
+
+Notes:
+
+- Without a TTY, `auth login` requires `--token`.
+- OS secure storage is default on developer machines; CI agents often need
+  `--allow-insecure-storage` (or inject tokens only into GitLab CI variables and
+  avoid persisting a CLI login).
+
+## Useful exit codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success |
+| 1 | General failure (e.g. deploy wait finished failed) |
+| 64 | Usage / bad arguments |
+| 65 | Config / validation failure |
+| 70 | Not implemented |
+| 74 | IO failure |
+| 75 | Network / remote API / wait timeout |
+| 77 | Auth failure |
+
+## Smoke after install
+
+See [SMOKE.md](SMOKE.md) for a real Flutter + GitLab checklist.

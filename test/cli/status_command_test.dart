@@ -62,6 +62,8 @@ void main() {
     expect(code, ExitCodes.success);
     expect(out.toString(), contains('Name: foodapp'));
     expect(out.toString(), contains('Package: com.example.foodapp'));
+    expect(out.toString(), contains('Deploy readiness:'));
+    expect(out.toString(), contains('Ready:'));
   });
 
   test('status fails for non-Flutter directory', () async {
