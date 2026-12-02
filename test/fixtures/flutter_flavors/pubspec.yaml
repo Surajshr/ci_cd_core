@@ -1,0 +1,10 @@
+name: flavored_app
+description: Flutter fixture with Android flavors
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter

@@ -1,0 +1,8 @@
+default_platform(:android)
+
+platform :android do
+  desc "Deploy internal"
+  lane :internal do
+    upload_to_play_store(track: "internal")
+  end
+end

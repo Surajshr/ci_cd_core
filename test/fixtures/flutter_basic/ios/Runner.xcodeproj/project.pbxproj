@@ -1,0 +1,14 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+		BUILD_SETTINGS = {
+			PRODUCT_BUNDLE_IDENTIFIER = com.example.foodapp;
+			PRODUCT_NAME = Runner;
+		};
+	};
+	rootObject = ROOT;
+}

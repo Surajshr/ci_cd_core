@@ -1,0 +1,5 @@
+{
+	objects = {
+		A = { PRODUCT_BUNDLE_IDENTIFIER = com.example.cicd; };
+	};
+}

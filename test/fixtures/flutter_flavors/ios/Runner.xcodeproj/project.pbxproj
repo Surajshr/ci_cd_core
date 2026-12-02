@@ -1,0 +1,6 @@
+{
+	objects = {
+		A = { PRODUCT_BUNDLE_IDENTIFIER = com.example.flavored; };
+		B = { PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)"; };
+	};
+}

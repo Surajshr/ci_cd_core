@@ -1,0 +1,25 @@
+version: 1
+
+project:
+  name: foodapp
+  platform: flutter
+
+gitlab:
+  project_id: 12345
+  branch: release
+
+deployment:
+  ios:
+    enabled: true
+    scheme: Runner
+    distribution: testflight
+    lane: beta
+
+  android:
+    enabled: true
+    flavor: prod
+    distribution: internal
+    lane: internal
+
+build:
+  build_number: pipeline_id

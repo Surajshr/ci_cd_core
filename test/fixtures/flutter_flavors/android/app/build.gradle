@@ -1,0 +1,19 @@
+android {
+    namespace "com.example.flavored"
+
+    defaultConfig {
+        applicationId "com.example.flavored"
+    }
+
+    flavorDimensions "env"
+    productFlavors {
+        prod {
+            dimension "env"
+            applicationIdSuffix ".prod"
+        }
+        dev {
+            dimension "env"
+            applicationIdSuffix ".dev"
+        }
+    }
+}
