@@ -18,6 +18,7 @@ class DeployOptions {
     this.dryRun = false,
     this.platform = DeployPlatform.android,
     this.ref,
+    this.androidTrack,
     this.wait = false,
     this.waitTimeout = const Duration(minutes: 45),
     this.pollInterval = const Duration(seconds: 10),
@@ -27,6 +28,9 @@ class DeployOptions {
   final bool dryRun;
   final DeployPlatform platform;
   final String? ref;
+
+  /// Optional one-shot Google Play track override (`ANDROID_PLAY_TRACK`).
+  final String? androidTrack;
   final bool wait;
   final Duration waitTimeout;
   final Duration pollInterval;
@@ -150,6 +154,7 @@ class DeployWorkflow {
     final variables = _pipelineVariables(
       platform: effectivePlatform,
       project: project,
+      androidTrack: options.androidTrack,
     );
 
     if (options.dryRun) {
@@ -325,6 +330,7 @@ class DeployWorkflow {
   Map<String, String> _pipelineVariables({
     required DeployPlatform platform,
     required ProjectInfo project,
+    String? androidTrack,
   }) {
     final variables = <String, String>{
       'MOBILE_DEPLOY_PLATFORM': platform.toCli(),
@@ -332,6 +338,11 @@ class DeployWorkflow {
     if (platform == DeployPlatform.android || platform == DeployPlatform.all) {
       variables['ANDROID_PACKAGE_NAME'] =
           project.android.packageId ?? 'com.example.app';
+      final track = androidTrack?.trim();
+      if (track != null && track.isNotEmpty) {
+        variables['ANDROID_PLAY_TRACK'] =
+            AndroidDistribution.parse(track).playTrack;
+      }
     }
     if (platform == DeployPlatform.ios || platform == DeployPlatform.all) {
       variables['IOS_BUNDLE_ID'] = project.ios.bundleId ?? 'com.example.app';

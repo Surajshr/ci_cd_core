@@ -43,6 +43,32 @@ void main() {
     client.close();
   });
 
+  test('retryPipeline posts to retry endpoint', () async {
+    final httpClient = ScriptedHttpClient((request) {
+      expect(request.method, 'POST');
+      expect(request.url.path, endsWith('/pipelines/10/retry'));
+      return jsonResponse({
+        'id': 11,
+        'iid': 4,
+        'status': 'pending',
+        'ref': 'main',
+      });
+    });
+    final client = GitlabClient(
+      baseUrl: 'https://gitlab.com',
+      token: 'token',
+      httpClient: httpClient,
+    );
+    final service = GitlabPipelineService(client);
+    final pipeline = await service.retryPipeline(
+      projectId: 42,
+      pipelineId: 10,
+    );
+    expect(pipeline.id, 11);
+    expect(pipeline.status, 'pending');
+    client.close();
+  });
+
   test('waitForPipeline times out', () async {
     final httpClient = ScriptedHttpClient(
       (request) => jsonResponse({

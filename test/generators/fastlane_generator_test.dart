@@ -18,30 +18,64 @@ void main() {
           scheme: 'Runner',
           distribution: IosDistribution.testflight,
           lane: 'beta',
+          testflightGroups: ['Internal Testers', 'QA'],
         ),
         android: AndroidDeploymentConfig(
           enabled: true,
           flavor: 'prod',
-          distribution: AndroidDistribution.internal,
-          lane: 'internal',
+          distribution: AndroidDistribution.beta,
+          lane: 'beta',
         ),
       ),
       build: BuildConfigSection(buildNumber: 'pipeline_id'),
     );
 
     final fastfile = generator.renderFastfile(config);
-    expect(fastfile, contains('lane :internal'));
     expect(fastfile, contains('lane :beta'));
     expect(fastfile, contains('Scheme: Runner'));
     expect(fastfile, contains('GOOGLE_PLAY_JSON_KEY'));
-    expect(fastfile, contains('track: "internal"'));
+    expect(fastfile, contains('ANDROID_PLAY_TRACK'));
+    expect(fastfile, contains('"beta"'));
     expect(fastfile, contains('prodRelease'));
     expect(fastfile, contains('app_store_connect_api_key'));
     expect(fastfile, contains('MATCH_GIT_URL'));
     expect(fastfile, contains('upload_to_testflight'));
+    expect(fastfile, contains('"Internal Testers"'));
+    expect(fastfile, contains('"QA"'));
     expect(fastfile, contains('flutter", "build", "ipa'));
     expect(fastfile, isNot(contains('storePassword=')));
     expect(fastfile, isNot(contains('{{')));
+  });
+
+  test('omits TestFlight groups when none configured', () {
+    final generator = FastlaneGenerator();
+    const config = MobileDeployConfig(
+      version: 1,
+      project: ProjectConfigSection(
+        name: 'foodapp',
+        platform: ProjectPlatform.flutter,
+      ),
+      gitlab: GitlabConfigSection(projectId: null, branch: 'main'),
+      deployment: DeploymentConfigSection(
+        ios: IosDeploymentConfig(
+          enabled: true,
+          scheme: 'Runner',
+          distribution: IosDistribution.testflight,
+          lane: 'beta',
+        ),
+        android: AndroidDeploymentConfig(
+          enabled: true,
+          flavor: null,
+          distribution: AndroidDistribution.production,
+          lane: 'production',
+        ),
+      ),
+      build: BuildConfigSection(buildNumber: 'pipeline_id'),
+    );
+
+    final fastfile = generator.renderFastfile(config);
+    expect(fastfile, contains('groups = nil'));
+    expect(fastfile, contains('"production"'));
   });
 
   test('writes Gemfile.example', () async {

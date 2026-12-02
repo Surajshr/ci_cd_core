@@ -199,13 +199,14 @@ def app_store_connect_api_key_from_env
 end
 
 platform :android do
-  desc "Deploy Android to Google Play {{android_distribution}} testing"
+  desc "Deploy Android to Google Play {{android_distribution}} track"
   lane :{{android_lane}} do
     UI.message("Android lane '{{android_lane}}' ({{android_distribution}})")
 {{android_flavor_block}}
     # Expect credentials via CI variables only:
     # - GOOGLE_PLAY_JSON_KEY (file variable)
     # - ANDROID_KEYSTORE (+ password/alias vars) for release signing
+    # Optional one-shot override: ANDROID_PLAY_TRACK
     json_key = ENV["GOOGLE_PLAY_JSON_KEY"].to_s.strip
     UI.user_error!("GOOGLE_PLAY_JSON_KEY is required") if json_key.empty?
     UI.user_error!("GOOGLE_PLAY_JSON_KEY file missing: #{json_key}") unless File.exist?(json_key)
@@ -215,8 +216,11 @@ platform :android do
       UI.user_error!("Missing Android App Bundle at #{aab}. Build appbundle before this lane.")
     end
 
+    play_track = (ENV["ANDROID_PLAY_TRACK"].to_s.strip.empty? ? "{{android_play_track}}" : ENV["ANDROID_PLAY_TRACK"].to_s.strip)
+    UI.message("Google Play track: #{play_track}")
+
     upload_to_play_store(
-      track: "{{android_play_track}}",
+      track: play_track,
       aab: aab,
       json_key: json_key,
       skip_upload_metadata: true,
@@ -255,12 +259,15 @@ platform :ios do
     )
 
     ipa = ios_ipa_path
+    groups = {{ios_testflight_groups}}
     UI.message("Uploading IPA to TestFlight")
-    upload_to_testflight(
+    upload_args = {
       api_key: api_key,
       ipa: ipa,
       skip_waiting_for_build_processing: true
-    )
+    }
+    upload_args[:groups] = groups unless groups.nil? || groups.empty?
+    upload_to_testflight(upload_args)
   end
 end
 ''';

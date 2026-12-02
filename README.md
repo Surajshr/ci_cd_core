@@ -4,8 +4,8 @@ CLI engine that simplifies Flutter mobile CI/CD configuration for GitLab and Fas
 
 ## Status
 
-**Phase 9 complete.** Post-phase: secure auth, deploy `--wait`, CI harden,
-status/doctor readiness UX, and install docs.
+**Phase 9 complete.** Post-phase: secure auth, deploy harden, UX polish,
+Play tracks / TestFlight groups / flavors UX, and pipeline rollback helpers.
 
 See [docs/SMOKE.md](docs/SMOKE.md), [docs/INSTALL.md](docs/INSTALL.md), and
 [docs/FUTURE.md](docs/FUTURE.md).
@@ -53,10 +53,16 @@ mobile-deploy doctor
 mobile-deploy doctor --remote
 mobile-deploy doctor --strict
 mobile-deploy deploy --platform android
+mobile-deploy deploy --platform android --track beta
 mobile-deploy deploy --platform android --wait
 mobile-deploy deploy --platform ios --wait --wait-timeout 60
 mobile-deploy deploy --platform all --dry-run
 mobile-deploy deploy --ref main
+mobile-deploy rollback
+mobile-deploy rollback --pipeline-id 99
+mobile-deploy rollback --cancel
+mobile-deploy setup --android-distribution beta --android-flavor prod
+mobile-deploy setup --ios-scheme Runner --testflight-groups "QA,Beta"
 mobile-deploy setup --match-git-url git@gitlab.com:org/certs.git
 mobile-deploy auth login
 mobile-deploy auth login --host https://gitlab.example.com

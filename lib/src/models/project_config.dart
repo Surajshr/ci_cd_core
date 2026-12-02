@@ -40,11 +40,17 @@ enum IosDistribution {
   }
 
   String toYaml() => name;
+
+  /// Default Fastlane lane name for this distribution.
+  String get defaultLane => 'beta';
 }
 
-/// Android distribution target.
+/// Android / Google Play distribution track.
 enum AndroidDistribution {
-  internal;
+  internal,
+  alpha,
+  beta,
+  production;
 
   static AndroidDistribution parse(String? raw) {
     switch (raw?.trim().toLowerCase()) {
@@ -52,14 +58,28 @@ enum AndroidDistribution {
       case null:
       case '':
         return AndroidDistribution.internal;
+      case 'alpha':
+        return AndroidDistribution.alpha;
+      case 'beta':
+        return AndroidDistribution.beta;
+      case 'production':
+      case 'prod':
+        return AndroidDistribution.production;
       default:
         throw FormatException(
-          'Unsupported deployment.android.distribution: $raw',
+          'Unsupported deployment.android.distribution: $raw '
+          '(use internal, alpha, beta, or production).',
         );
     }
   }
 
   String toYaml() => name;
+
+  /// Google Play Console track name used by Fastlane.
+  String get playTrack => name;
+
+  /// Default Fastlane lane name for this track.
+  String get defaultLane => name;
 }
 
 /// Typed Mobile Deploy project configuration (`mobile_deploy.yaml`).
@@ -192,6 +212,16 @@ class DeploymentConfigSection {
   final IosDeploymentConfig ios;
   final AndroidDeploymentConfig android;
 
+  DeploymentConfigSection copyWith({
+    IosDeploymentConfig? ios,
+    AndroidDeploymentConfig? android,
+  }) {
+    return DeploymentConfigSection(
+      ios: ios ?? this.ios,
+      android: android ?? this.android,
+    );
+  }
+
   Map<String, Object?> toJson() => {
         'ios': ios.toJson(),
         'android': android.toJson(),
@@ -204,6 +234,7 @@ class IosDeploymentConfig {
     required this.scheme,
     required this.distribution,
     required this.lane,
+    this.testflightGroups = const [],
   });
 
   final bool enabled;
@@ -211,11 +242,31 @@ class IosDeploymentConfig {
   final IosDistribution distribution;
   final String lane;
 
+  /// Optional TestFlight external/internal group names for Fastlane upload.
+  final List<String> testflightGroups;
+
+  IosDeploymentConfig copyWith({
+    bool? enabled,
+    String? scheme,
+    IosDistribution? distribution,
+    String? lane,
+    List<String>? testflightGroups,
+  }) {
+    return IosDeploymentConfig(
+      enabled: enabled ?? this.enabled,
+      scheme: scheme ?? this.scheme,
+      distribution: distribution ?? this.distribution,
+      lane: lane ?? this.lane,
+      testflightGroups: testflightGroups ?? this.testflightGroups,
+    );
+  }
+
   Map<String, Object?> toJson() => {
         'enabled': enabled,
         'scheme': scheme,
         'distribution': distribution.toYaml(),
         'lane': lane,
+        if (testflightGroups.isNotEmpty) 'testflight_groups': testflightGroups,
       };
 }
 
@@ -231,6 +282,21 @@ class AndroidDeploymentConfig {
   final String? flavor;
   final AndroidDistribution distribution;
   final String lane;
+
+  AndroidDeploymentConfig copyWith({
+    bool? enabled,
+    String? flavor,
+    AndroidDistribution? distribution,
+    String? lane,
+    bool clearFlavor = false,
+  }) {
+    return AndroidDeploymentConfig(
+      enabled: enabled ?? this.enabled,
+      flavor: clearFlavor ? null : (flavor ?? this.flavor),
+      distribution: distribution ?? this.distribution,
+      lane: lane ?? this.lane,
+    );
+  }
 
   Map<String, Object?> toJson() => {
         'enabled': enabled,

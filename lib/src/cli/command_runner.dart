@@ -20,12 +20,14 @@ import '../services/project_detection_service.dart';
 import '../services/project_inspection_service.dart';
 import '../services/validation_service.dart';
 import '../workflows/deploy_workflow.dart';
+import '../workflows/rollback_workflow.dart';
 import '../workflows/setup_workflow.dart';
 import 'commands/auth/auth_command.dart';
 import 'commands/base_command.dart';
 import 'commands/deploy_command.dart';
 import 'commands/doctor_command.dart';
 import 'commands/init_command.dart';
+import 'commands/rollback_command.dart';
 import 'commands/setup_command.dart';
 import 'commands/status_command.dart';
 import 'commands/validate_command.dart';
@@ -46,6 +48,7 @@ class MobileDeployCommandRunner extends CommandRunner<int> {
     GitlabAuthService? gitlabAuthService,
     SetupWorkflow? setupWorkflow,
     DeployWorkflow? deployWorkflow,
+    RollbackWorkflow? rollbackWorkflow,
     Future<GitlabClient> Function()? gitlabClientProvider,
   }) : this._(
           terminal ?? Terminal(),
@@ -61,6 +64,7 @@ class MobileDeployCommandRunner extends CommandRunner<int> {
           gitlabAuthService,
           setupWorkflow,
           deployWorkflow,
+          rollbackWorkflow,
           gitlabClientProvider,
         );
 
@@ -78,6 +82,7 @@ class MobileDeployCommandRunner extends CommandRunner<int> {
     GitlabAuthService? gitlabAuthService,
     SetupWorkflow? setupWorkflow,
     DeployWorkflow? deployWorkflow,
+    RollbackWorkflow? rollbackWorkflow,
     Future<GitlabClient> Function()? gitlabClientProvider,
   )   : _logger = logger ?? AppLogger(terminal: _terminal, redactor: redactor),
         super(
@@ -116,6 +121,7 @@ class MobileDeployCommandRunner extends CommandRunner<int> {
       gitlabAuthService: gitlabAuthService,
       setupWorkflow: setupWorkflow,
       deployWorkflow: deployWorkflow,
+      rollbackWorkflow: rollbackWorkflow,
       gitlabClientProvider: gitlabClientProvider,
     );
 
@@ -125,6 +131,7 @@ class MobileDeployCommandRunner extends CommandRunner<int> {
     addCommand(StatusCommand(context));
     addCommand(DoctorCommand(context));
     addCommand(DeployCommand(context));
+    addCommand(RollbackCommand(context));
     addCommand(AuthCommand(context));
   }
 
@@ -204,6 +211,7 @@ Future<int> runMobileDeploy(
   GitlabAuthService? gitlabAuthService,
   SetupWorkflow? setupWorkflow,
   DeployWorkflow? deployWorkflow,
+  RollbackWorkflow? rollbackWorkflow,
   Future<GitlabClient> Function()? gitlabClientProvider,
 }) {
   final color = !args.contains('--no-color') &&
@@ -222,6 +230,7 @@ Future<int> runMobileDeploy(
     gitlabAuthService: gitlabAuthService,
     setupWorkflow: setupWorkflow,
     deployWorkflow: deployWorkflow,
+    rollbackWorkflow: rollbackWorkflow,
     gitlabClientProvider: gitlabClientProvider,
   );
   return runner.runCommandLine(args);

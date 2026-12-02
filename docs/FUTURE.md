@@ -22,6 +22,8 @@ Fallback location (insecure only): `~/.mobile-deploy/credentials.json`
 
 - [ ] OAuth login in addition to PAT
 - [ ] Automatic one-time migration prompt when only legacy plaintext credentials exist
+- [ ] Store-level Play track demotion / TestFlight build expire (beyond pipeline retry)
+- [ ] Web dashboard integration
 
 ### Forever rules
 

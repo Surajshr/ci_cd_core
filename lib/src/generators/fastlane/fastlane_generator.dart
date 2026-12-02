@@ -94,18 +94,27 @@ class FastlaneGenerator implements Generator {
 
     final bundleId = project?.ios.bundleId ?? 'com.example.app';
 
+    final groups = config.deployment.ios.testflightGroups
+        .map((g) => g.trim())
+        .where((g) => g.isNotEmpty)
+        .toList(growable: false);
+    final groupsRuby = groups.isEmpty
+        ? 'nil'
+        : '[${groups.map((g) => '"${_escapeRuby(g)}"').join(', ')}]';
+
     return _templates.render(FlutterTemplates.fastlaneFastfile, {
       'generator_version': packageVersion,
       'default_platform': defaultPlatform,
       'build_number_strategy': config.build.buildNumber,
       'android_lane': config.deployment.android.lane,
       'android_distribution': config.deployment.android.distribution.toYaml(),
-      'android_play_track': _playTrack(config.deployment.android.distribution),
+      'android_play_track': config.deployment.android.distribution.playTrack,
       'android_flavor_block': flavorBlock.trimRight(),
       'android_aab_path': _aabPath(flavor),
       'ios_lane': config.deployment.ios.lane,
       'ios_scheme': config.deployment.ios.scheme,
       'ios_distribution': config.deployment.ios.distribution.toYaml(),
+      'ios_testflight_groups': groupsRuby,
       'ios_bundle_id': bundleId,
       if (project != null)
         'android_package_name':
@@ -122,10 +131,6 @@ class FastlaneGenerator implements Generator {
     return '../build/app/outputs/bundle/${name}Release/app-$name-release.aab';
   }
 
-  String _playTrack(AndroidDistribution distribution) {
-    switch (distribution) {
-      case AndroidDistribution.internal:
-        return 'internal';
-    }
-  }
+  String _escapeRuby(String value) =>
+      value.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
 }

@@ -61,6 +61,28 @@ class GitlabPipelineService {
     return GitlabPipeline.fromJson(json);
   }
 
+  /// Retries a failed/canceled pipeline (GitLab creates a new pipeline run).
+  Future<GitlabPipeline> retryPipeline({
+    required int projectId,
+    required int pipelineId,
+  }) async {
+    final json = await _client.postJson(
+      '/projects/$projectId/pipelines/$pipelineId/retry',
+    );
+    return GitlabPipeline.fromJson(json);
+  }
+
+  /// Cancels a running pipeline.
+  Future<GitlabPipeline> cancelPipeline({
+    required int projectId,
+    required int pipelineId,
+  }) async {
+    final json = await _client.postJson(
+      '/projects/$projectId/pipelines/$pipelineId/cancel',
+    );
+    return GitlabPipeline.fromJson(json);
+  }
+
   /// Polls until the pipeline reaches a terminal status or [timeout] elapses.
   Future<PipelineWaitResult> waitForPipeline({
     required int projectId,

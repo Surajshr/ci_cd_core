@@ -28,6 +28,12 @@ class DeployCommand extends MobileDeployCommand {
         'ref',
         help: 'Git ref/branch to pipeline (defaults to gitlab.branch).',
       )
+      ..addOption(
+        'track',
+        allowed: ['internal', 'alpha', 'beta', 'production'],
+        help:
+            'One-shot Google Play track override (sets ANDROID_PLAY_TRACK).',
+      )
       ..addFlag(
         'wait',
         negatable: false,
@@ -84,6 +90,7 @@ class DeployCommand extends MobileDeployCommand {
         dryRun: argResults?['dry-run'] as bool? ?? false,
         platform: platform,
         ref: argResults?['ref'] as String?,
+        androidTrack: argResults?['track'] as String?,
         wait: argResults?['wait'] as bool? ?? false,
         waitTimeout: Duration(minutes: waitTimeoutMinutes),
         pollInterval: Duration(seconds: pollSeconds),

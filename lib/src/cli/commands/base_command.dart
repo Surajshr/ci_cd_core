@@ -16,6 +16,7 @@ import '../../services/project_detection_service.dart';
 import '../../services/project_inspection_service.dart';
 import '../../services/validation_service.dart';
 import '../../workflows/deploy_workflow.dart';
+import '../../workflows/rollback_workflow.dart';
 import '../../workflows/setup_workflow.dart';
 
 /// Shared context for CLI commands.
@@ -34,6 +35,7 @@ class CliContext {
     GitlabAuthService? gitlabAuthService,
     SetupWorkflow? setupWorkflow,
     DeployWorkflow? deployWorkflow,
+    RollbackWorkflow? rollbackWorkflow,
     Future<GitlabClient> Function()? gitlabClientProvider,
   }) {
     final store = credentialStore ?? createDefaultCredentialStore();
@@ -78,6 +80,14 @@ class CliContext {
             gitlabAuthService: auth,
             clientProvider: gitlabClientProvider,
           ),
+      rollbackWorkflow: rollbackWorkflow ??
+          RollbackWorkflow(
+            terminal: terminal,
+            detectionService: detection,
+            configurationService: configuration,
+            gitlabAuthService: auth,
+            clientProvider: gitlabClientProvider,
+          ),
     );
   }
 
@@ -95,6 +105,7 @@ class CliContext {
     required this.gitlabAuthService,
     required this.setupWorkflow,
     required this.deployWorkflow,
+    required this.rollbackWorkflow,
   });
 
   final Terminal terminal;
@@ -110,6 +121,7 @@ class CliContext {
   final GitlabAuthService gitlabAuthService;
   final SetupWorkflow setupWorkflow;
   final DeployWorkflow deployWorkflow;
+  final RollbackWorkflow rollbackWorkflow;
 
   Logger commandLogger(String name) => logger.child(name);
 }

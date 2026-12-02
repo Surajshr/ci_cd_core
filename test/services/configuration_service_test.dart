@@ -30,11 +30,13 @@ deployment:
     scheme: Runner
     distribution: testflight
     lane: beta
+    testflight_groups:
+      - Internal Testers
   android:
     enabled: true
     flavor: prod
-    distribution: internal
-    lane: internal
+    distribution: alpha
+    lane: alpha
 build:
   build_number: pipeline_id
 ''';
@@ -44,7 +46,9 @@ build:
     expect(loaded.project.name, 'foodapp');
     expect(loaded.gitlab.projectId, 12345);
     expect(loaded.deployment.android.flavor, 'prod');
+    expect(loaded.deployment.android.distribution, AndroidDistribution.alpha);
     expect(loaded.deployment.ios.distribution, IosDistribution.testflight);
+    expect(loaded.deployment.ios.testflightGroups, ['Internal Testers']);
 
     service.save(loaded, directory: 'app', backup: false);
     final again = service.load(directory: 'app');

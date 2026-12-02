@@ -46,6 +46,23 @@ class SetupCommand extends MobileDeployCommand {
         help: 'Create a local git commit for generated files.',
       )
       ..addOption(
+        'android-flavor',
+        help: 'Android product flavor to deploy.',
+      )
+      ..addOption(
+        'android-distribution',
+        allowed: ['internal', 'alpha', 'beta', 'production'],
+        help: 'Google Play track (internal, alpha, beta, production).',
+      )
+      ..addOption(
+        'ios-scheme',
+        help: 'iOS Xcode scheme to build.',
+      )
+      ..addOption(
+        'testflight-groups',
+        help: 'Comma-separated TestFlight group names for iOS upload.',
+      )
+      ..addOption(
         'android-key-file',
         help: 'Path to Google Play JSON key file for GOOGLE_PLAY_JSON_KEY.',
       )
@@ -106,6 +123,12 @@ class SetupCommand extends MobileDeployCommand {
       return ExitCodes.usage;
     }
 
+    final testflightGroups = (argResults?['testflight-groups'] as String?)
+        ?.split(',')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList(growable: false);
+
     final options = SetupOptions(
       directory: argResults?['directory'] as String?,
       dryRun: argResults?['dry-run'] as bool? ?? false,
@@ -115,6 +138,10 @@ class SetupCommand extends MobileDeployCommand {
       branch: argResults?['branch'] as String?,
       skipVariables: argResults?['skip-variables'] as bool? ?? false,
       commit: argResults?['commit'] as bool? ?? false,
+      androidFlavor: argResults?['android-flavor'] as String?,
+      androidDistribution: argResults?['android-distribution'] as String?,
+      iosScheme: argResults?['ios-scheme'] as String?,
+      testflightGroups: testflightGroups,
       androidKeyPath: argResults?['android-key-file'] as String?,
       androidKeystorePath: argResults?['android-keystore-file'] as String?,
       androidKeystorePassword:

@@ -59,6 +59,7 @@ class ConfigSerializer {
             scheme: _requireString(ios, 'scheme'),
             distribution: IosDistribution.parse(ios['distribution']?.toString()),
             lane: _requireString(ios, 'lane'),
+            testflightGroups: _optionalStringList(ios, 'testflight_groups'),
           ),
           android: AndroidDeploymentConfig(
             enabled: _requireBool(android, 'enabled'),
@@ -167,5 +168,26 @@ class ConfigSerializer {
       return value;
     }
     throw FormatException('"$key" must be a boolean.');
+  }
+
+  List<String> _optionalStringList(Map<String, dynamic> parent, String key) {
+    final value = parent[key];
+    if (value == null) {
+      return const [];
+    }
+    if (value is String) {
+      return value
+          .split(',')
+          .map((part) => part.trim())
+          .where((part) => part.isNotEmpty)
+          .toList(growable: false);
+    }
+    if (value is List) {
+      return value
+          .map((item) => item.toString().trim())
+          .where((item) => item.isNotEmpty)
+          .toList(growable: false);
+    }
+    throw FormatException('"$key" must be a string list or comma-separated string.');
   }
 }

@@ -101,6 +101,31 @@ class Terminal {
     return value == 'y' || value == 'yes';
   }
 
+  /// Numbered selection from [choices]. Returns the selected value.
+  ///
+  /// [defaultIndex] is 0-based. Returns null when [choices] is empty.
+  String? choose(
+    String prompt, {
+    required List<String> choices,
+    int defaultIndex = 0,
+  }) {
+    if (choices.isEmpty) {
+      return null;
+    }
+    final safeDefault =
+        defaultIndex < 0 || defaultIndex >= choices.length ? 0 : defaultIndex;
+    writeln(prompt);
+    for (var i = 0; i < choices.length; i++) {
+      writeln('  [${i + 1}] ${choices[i]}');
+    }
+    final answer = this.prompt('Enter number', defaultValue: '${safeDefault + 1}');
+    final index = int.tryParse(answer ?? '${safeDefault + 1}') ?? (safeDefault + 1);
+    if (index < 1 || index > choices.length) {
+      return choices[safeDefault];
+    }
+    return choices[index - 1];
+  }
+
   /// Reads a secret without echoing when the TTY supports it.
   ///
   /// Falls back to a normal line read with a clear warning when echo cannot

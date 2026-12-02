@@ -28,6 +28,10 @@ class SetupOptions {
     this.branch,
     this.skipVariables = false,
     this.commit = false,
+    this.androidFlavor,
+    this.androidDistribution,
+    this.iosScheme,
+    this.testflightGroups,
     this.androidKeyPath,
     this.androidKeystorePath,
     this.androidKeystorePassword,
@@ -48,6 +52,10 @@ class SetupOptions {
   final String? branch;
   final bool skipVariables;
   final bool commit;
+  final String? androidFlavor;
+  final String? androidDistribution;
+  final String? iosScheme;
+  final List<String>? testflightGroups;
   final String? androidKeyPath;
   final String? androidKeystorePath;
   final String? androidKeystorePassword;
@@ -162,15 +170,22 @@ class SetupWorkflow {
       steps.add('Deployment branch set to $branch');
 
       terminal.heading('6. Platform deployment settings');
+      config = await _configureDeploymentSettings(
+        options: options,
+        config: config,
+        project: project,
+      );
       terminal.writeln(
         'Android: ${config.deployment.android.enabled ? 'enabled' : 'disabled'}'
-        '${config.deployment.android.flavor == null ? '' : ' (flavor: ${config.deployment.android.flavor})'}',
+        '${config.deployment.android.flavor == null ? '' : ' (flavor: ${config.deployment.android.flavor})'}'
+        ' [${config.deployment.android.distribution.toYaml()}]',
       );
       terminal.writeln(
         'iOS: ${config.deployment.ios.enabled ? 'enabled' : 'disabled'}'
-        ' (scheme: ${config.deployment.ios.scheme})',
+        ' (scheme: ${config.deployment.ios.scheme})'
+        '${config.deployment.ios.testflightGroups.isEmpty ? '' : ' groups: ${config.deployment.ios.testflightGroups.join(', ')}'}',
       );
-      steps.add('Reviewed platform deployment settings');
+      steps.add('Configured platform deployment settings');
 
       if (!options.dryRun) {
         configurationService.save(config, directory: root, backup: true);
@@ -345,6 +360,132 @@ class SetupWorkflow {
     return (value == null || value.trim().isEmpty)
         ? config.gitlab.branch
         : value.trim();
+  }
+
+  Future<MobileDeployConfig> _configureDeploymentSettings({
+    required SetupOptions options,
+    required MobileDeployConfig config,
+    required ProjectInfo project,
+  }) async {
+    var android = config.deployment.android;
+    var ios = config.deployment.ios;
+
+    if (android.enabled) {
+      android = _resolveAndroidSettings(
+        options: options,
+        android: android,
+        flavors: project.android.flavors,
+      );
+    }
+
+    if (ios.enabled) {
+      ios = _resolveIosSettings(
+        options: options,
+        ios: ios,
+        schemes: project.ios.schemes,
+      );
+    }
+
+    return config.copyWith(
+      deployment: config.deployment.copyWith(android: android, ios: ios),
+    );
+  }
+
+  AndroidDeploymentConfig _resolveAndroidSettings({
+    required SetupOptions options,
+    required AndroidDeploymentConfig android,
+    required List<String> flavors,
+  }) {
+    var next = android;
+
+    final flavorFlag = options.androidFlavor?.trim();
+    if (flavorFlag != null && flavorFlag.isNotEmpty) {
+      next = next.copyWith(flavor: flavorFlag);
+    } else if (options.interactive && flavors.length > 1) {
+      final current = next.flavor;
+      final found = current == null ? -1 : flavors.indexOf(current);
+      final defaultIndex = found < 0 ? 0 : found;
+      final chosen = terminal.choose(
+        'Select Android product flavor:',
+        choices: flavors,
+        defaultIndex: defaultIndex,
+      );
+      if (chosen != null) {
+        next = next.copyWith(flavor: chosen);
+      }
+    }
+
+    AndroidDistribution? distribution;
+    final distFlag = options.androidDistribution?.trim();
+    if (distFlag != null && distFlag.isNotEmpty) {
+      distribution = AndroidDistribution.parse(distFlag);
+    } else if (options.interactive) {
+      final tracks = AndroidDistribution.values.map((e) => e.toYaml()).toList();
+      final found = tracks.indexOf(next.distribution.toYaml());
+      final defaultIndex = found < 0 ? 0 : found;
+      final chosen = terminal.choose(
+        'Select Google Play track:',
+        choices: tracks,
+        defaultIndex: defaultIndex,
+      );
+      if (chosen != null) {
+        distribution = AndroidDistribution.parse(chosen);
+      }
+    }
+
+    if (distribution != null) {
+      next = next.copyWith(
+        distribution: distribution,
+        lane: distribution.defaultLane,
+      );
+    }
+
+    return next;
+  }
+
+  IosDeploymentConfig _resolveIosSettings({
+    required SetupOptions options,
+    required IosDeploymentConfig ios,
+    required List<String> schemes,
+  }) {
+    var next = ios;
+
+    final schemeFlag = options.iosScheme?.trim();
+    if (schemeFlag != null && schemeFlag.isNotEmpty) {
+      next = next.copyWith(scheme: schemeFlag);
+    } else if (options.interactive && schemes.length > 1) {
+      final found = schemes.indexOf(next.scheme);
+      final defaultIndex = found < 0 ? 0 : found;
+      final chosen = terminal.choose(
+        'Select iOS Xcode scheme:',
+        choices: schemes,
+        defaultIndex: defaultIndex,
+      );
+      if (chosen != null) {
+        next = next.copyWith(scheme: chosen);
+      }
+    }
+
+    if (options.testflightGroups != null) {
+      next = next.copyWith(testflightGroups: options.testflightGroups!);
+    } else if (options.interactive) {
+      final current = next.testflightGroups.join(', ');
+      final answer = terminal.prompt(
+        'TestFlight groups (comma-separated, optional)',
+        defaultValue: current.isEmpty ? null : current,
+      );
+      if (answer != null && answer.trim().isNotEmpty) {
+        next = next.copyWith(
+          testflightGroups: answer
+              .split(',')
+              .map((part) => part.trim())
+              .where((part) => part.isNotEmpty)
+              .toList(growable: false),
+        );
+      }
+    }
+
+    return next;
   }
 
   Future<List<VariableProvisionResult>> _provisionVariables({
