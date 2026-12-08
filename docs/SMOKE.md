@@ -33,8 +33,9 @@ Expect: Flutter project detected, `mobile_deploy.yaml` present, GitLab auth OK,
 
 Android:
 
-- `GOOGLE_PLAY_JSON_KEY` (file, protected)
-- `ANDROID_KEYSTORE` (file, protected)
+- `GOOGLE_PLAY_JSON_KEY` (file, protected) — Play service account JSON (text)
+- `ANDROID_KEYSTORE` (file, protected) — upload keystore; when provisioned by
+  `mobile-deploy setup`, the file is **base64-encoded** (CI decodes it)
 - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (masked, protected)
 
 iOS:

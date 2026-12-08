@@ -1,6 +1,6 @@
 # mobile-deploy — Project Guide
 
-Version **0.13.0**. CLI for Flutter mobile CI/CD with **GitLab** and **Fastlane**.
+Version **0.13.1**. CLI for Flutter mobile CI/CD with **GitLab** and **Fastlane**.
 
 This guide covers what we built, how to use it, how to run it on a live project,
 and what is planned next.

@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
@@ -17,6 +19,9 @@ abstract class AppFileSystem {
 
   /// Reads a UTF-8 file, or `null` if missing / unreadable.
   String? readAsString(String path);
+
+  /// Reads raw file bytes, or `null` if missing / unreadable.
+  Uint8List? readAsBytes(String path);
 
   /// Writes UTF-8 [contents] to [path], creating parents as needed.
   void writeAsString(String path, String contents);
@@ -53,6 +58,19 @@ class IoFileSystem implements AppFileSystem {
     }
     try {
       return file.readAsStringSync();
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  @override
+  Uint8List? readAsBytes(String path) {
+    final file = File(path);
+    if (!file.existsSync()) {
+      return null;
+    }
+    try {
+      return file.readAsBytesSync();
     } on FileSystemException {
       return null;
     }
@@ -113,15 +131,25 @@ class IoFileSystem implements AppFileSystem {
 
 /// In-memory filesystem for unit tests.
 class MemoryFileSystem implements AppFileSystem {
-  MemoryFileSystem({Map<String, String>? files, Set<String>? directories})
-      : _files = {
+  MemoryFileSystem({
+    Map<String, String>? files,
+    Map<String, List<int>>? binaryFiles,
+    Set<String>? directories,
+  })  : _files = {
           for (final entry in (files ?? {}).entries)
             _normalize(entry.key): entry.value,
+        },
+        _binaryFiles = {
+          for (final entry in (binaryFiles ?? {}).entries)
+            _normalize(entry.key): Uint8List.fromList(entry.value),
         },
         _directories = {
           for (final dir in directories ?? const <String>{}) _normalize(dir),
         } {
     for (final filePath in _files.keys) {
+      _ensureParentDirs(filePath);
+    }
+    for (final filePath in _binaryFiles.keys) {
       _ensureParentDirs(filePath);
     }
     for (final dir in List<String>.from(_directories)) {
@@ -130,6 +158,7 @@ class MemoryFileSystem implements AppFileSystem {
   }
 
   final Map<String, String> _files;
+  final Map<String, Uint8List> _binaryFiles;
   final Set<String> _directories;
 
   static String _normalize(String path) =>
@@ -160,35 +189,69 @@ class MemoryFileSystem implements AppFileSystem {
   @override
   bool exists(String path) {
     final normalized = _normalize(path);
-    return _files.containsKey(normalized) || _directories.contains(normalized);
+    return _files.containsKey(normalized) ||
+        _binaryFiles.containsKey(normalized) ||
+        _directories.contains(normalized);
   }
 
   @override
   bool isDirectory(String path) => _directories.contains(_normalize(path));
 
   @override
-  bool isFile(String path) => _files.containsKey(_normalize(path));
+  bool isFile(String path) {
+    final normalized = _normalize(path);
+    return _files.containsKey(normalized) ||
+        _binaryFiles.containsKey(normalized);
+  }
 
   @override
   String? readAsString(String path) => _files[_normalize(path)];
 
   @override
+  Uint8List? readAsBytes(String path) {
+    final normalized = _normalize(path);
+    final binary = _binaryFiles[normalized];
+    if (binary != null) {
+      return binary;
+    }
+    final text = _files[normalized];
+    if (text == null) {
+      return null;
+    }
+    return Uint8List.fromList(utf8.encode(text));
+  }
+
+  /// Adds a binary file for tests (e.g. Android keystore bytes).
+  void addBinaryFile(String path, List<int> bytes) {
+    final normalized = _normalize(path);
+    _binaryFiles[normalized] = Uint8List.fromList(bytes);
+    _files.remove(normalized);
+    _ensureParentDirs(normalized);
+  }
+
+  @override
   void writeAsString(String path, String contents) {
     final normalized = _normalize(path);
     _files[normalized] = contents;
+    _binaryFiles.remove(normalized);
     _ensureParentDirs(normalized);
   }
 
   @override
   void copyFile(String source, String destination) {
-    final contents = readAsString(source);
-    if (contents == null) {
+    final bytes = readAsBytes(source);
+    if (bytes == null) {
       throw IoException(
         'Failed to copy file.',
         details: '$source -> $destination',
       );
     }
-    writeAsString(destination, contents);
+    final text = readAsString(source);
+    if (text != null) {
+      writeAsString(destination, text);
+      return;
+    }
+    addBinaryFile(destination, bytes);
   }
 
   @override

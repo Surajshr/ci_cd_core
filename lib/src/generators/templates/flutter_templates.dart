@@ -70,7 +70,15 @@ deploy_android:
         exit 1
       fi
       if [ -n "${ANDROID_KEYSTORE:-}" ] && [ -f "${ANDROID_KEYSTORE}" ]; then
-        cp "${ANDROID_KEYSTORE}" android/app/upload-keystore.jks
+        # mobile-deploy provisions binary keystores as base64 file variables.
+        # Fall back to raw copy if the variable was uploaded as a binary via UI.
+        if base64 -d < "${ANDROID_KEYSTORE}" > android/app/upload-keystore.jks 2>/dev/null \
+          && [ -s android/app/upload-keystore.jks ]; then
+          echo "Decoded ANDROID_KEYSTORE (base64) to upload-keystore.jks"
+        else
+          cp "${ANDROID_KEYSTORE}" android/app/upload-keystore.jks
+          echo "Copied ANDROID_KEYSTORE as raw keystore file"
+        fi
         # key.properties is read from android/; storeFile is relative to android/app/.
         {
           printf 'storePassword=%s\n' "${ANDROID_KEYSTORE_PASSWORD}"

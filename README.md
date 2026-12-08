@@ -2,7 +2,7 @@
 
 CLI engine that simplifies Flutter mobile CI/CD configuration for **GitLab** and **Fastlane**.
 
-**Current version:** `0.13.0`  
+**Current version:** `0.13.1`  
 **Repository:** [https://github.com/Surajshr/ci_cd_core](https://github.com/Surajshr/ci_cd_core)
 
 ## Documentation

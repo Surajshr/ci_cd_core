@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../core/errors/app_exception.dart';
 import '../core/filesystem/app_file_system.dart';
 import '../core/process/process_runner.dart';
@@ -529,6 +531,9 @@ class SetupWorkflow {
         promptLabel:
             'Path to Android upload keystore (.jks/.keystore, leave empty to skip)',
         isFile: true,
+        // .jks/.keystore are binary; GitLab file vars store text, so we
+        // base64-encode and decode in the generated CI job.
+        binaryBase64: true,
       );
       if (keystore != null) {
         desired.add(
@@ -538,7 +543,8 @@ class SetupWorkflow {
             variableType: 'file',
             protected: true,
             masked: false,
-            description: 'Android upload keystore (file variable)',
+            description:
+                'Android upload keystore (base64 file variable; CI decodes it)',
           ),
         );
       }
@@ -724,20 +730,18 @@ class SetupWorkflow {
     String? filePath,
     String? directValue,
     bool isFile = false,
+    bool binaryBase64 = false,
     bool obscure = true,
   }) async {
     if (directValue != null && directValue.trim().isNotEmpty) {
       return directValue.trim();
     }
     if (filePath != null && filePath.trim().isNotEmpty) {
-      final contents = _fs.readAsString(filePath);
-      if (contents == null) {
-        throw IoException(
-          'Unable to read secret file for $key.',
-          details: filePath,
-        );
-      }
-      return contents;
+      return _readSecretFile(
+        key: key,
+        path: filePath.trim(),
+        binaryBase64: binaryBase64,
+      );
     }
     if (!options.interactive || options.dryRun) {
       return null;
@@ -748,14 +752,11 @@ class SetupWorkflow {
       if (path == null || path.trim().isEmpty) {
         return null;
       }
-      final contents = _fs.readAsString(path.trim());
-      if (contents == null) {
-        throw IoException(
-          'Unable to read secret file for $key.',
-          details: path,
-        );
-      }
-      return contents;
+      return _readSecretFile(
+        key: key,
+        path: path.trim(),
+        binaryBase64: binaryBase64,
+      );
     }
 
     final value = obscure
@@ -765,6 +766,41 @@ class SetupWorkflow {
       return null;
     }
     return value.trim();
+  }
+
+  String _readSecretFile({
+    required String key,
+    required String path,
+    required bool binaryBase64,
+  }) {
+    if (!_fs.isFile(path)) {
+      throw IoException(
+        'Unable to read secret file for $key.',
+        details: 'File not found: $path',
+      );
+    }
+
+    if (binaryBase64) {
+      final bytes = _fs.readAsBytes(path);
+      if (bytes == null) {
+        throw IoException(
+          'Unable to read secret file for $key.',
+          details: 'Could not read binary file: $path',
+        );
+      }
+      return base64Encode(bytes);
+    }
+
+    final contents = _fs.readAsString(path);
+    if (contents == null) {
+      throw IoException(
+        'Unable to read secret file for $key.',
+        details:
+            'Could not read as text: $path. For binary files such as '
+            '.jks/.keystore the CLI base64-encodes them automatically.',
+      );
+    }
+    return contents;
   }
 
   Future<bool> _commitGeneratedFiles(String root) async {
