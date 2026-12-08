@@ -128,8 +128,9 @@ After the CLI is installed on the machine:
 # 1) Open the Flutter app (your app repo — not ci_cd_core)
 cd path/to/your/flutter/app
 
-# 2) If this machine is new, log in once
+# 2) If this machine is new, log in once (use --host for self-hosted GitLab)
 mobile-deploy auth login
+# mobile-deploy auth login --host https://repo.ekbana.info
 
 # 3) Bootstrap this app
 mobile-deploy status
@@ -152,6 +153,39 @@ you usually only need: install CLI → `auth login` → `doctor` / `deploy`.
 
 Full live checklist: [SMOKE.md](SMOKE.md).
 
+### GitLab auth (PAT) — gitlab.com and self-hosted
+
+Default host is **`https://gitlab.com`**. If your GitLab is self-hosted (for
+example `https://repo.ekbana.info`), you **must** pass `--host` or login will
+fail with “GitLab rejected the personal access token” even when the token is valid.
+
+```bash
+# gitlab.com (default)
+mobile-deploy auth login
+
+# Self-hosted example
+mobile-deploy auth login --host https://repo.ekbana.info
+```
+
+**Create the token here (correct place):**
+
+- Avatar (top right) → **Preferences / Edit profile** → **Access Tokens** /
+  **Personal access tokens**
+- Do **not** use only Project → Settings → Access Tokens for CLI login
+
+**Scopes to check:**
+
+| Scope | Needed? |
+|-------|---------|
+| **`api`** | **Yes** — required for login, setup, variables, pipelines |
+| `read_user` | Optional (fine to include) |
+| `create_runner` / `manage_runner` | Optional — not required for CLI login |
+| `read_api` alone | Usually **not** enough for setup/deploy |
+
+After login succeeds, the host + token are stored locally (OS secure storage by
+default). You do not need to pass `--host` on later commands unless you log out
+and log in again to a different instance.
+
 ### Typical developer flow
 
 ```bash
@@ -166,8 +200,8 @@ mobile-deploy init
 
 # 3) Log in to GitLab (PAT; stored in OS keychain / Credential Manager / libsecret)
 mobile-deploy auth login
-# Self-hosted:
-# mobile-deploy auth login --host https://gitlab.example.com
+# Self-hosted (required when not on gitlab.com):
+# mobile-deploy auth login --host https://repo.ekbana.info
 
 # 4) Configure project, generate CI/Fastlane, optionally provision variables
 mobile-deploy setup

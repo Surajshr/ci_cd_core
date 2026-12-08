@@ -44,7 +44,7 @@ cd ci_cd_core && dart pub get && dart pub global activate --source path .
 
 # Then in your Flutter app (any project)
 cd path/to/flutter/app
-mobile-deploy auth login
+mobile-deploy auth login --host https://repo.ekbana.info   # or omit --host for gitlab.com
 mobile-deploy init && mobile-deploy setup   # skip if already configured
 mobile-deploy doctor
 mobile-deploy deploy --platform android --wait
@@ -91,14 +91,17 @@ mobile-deploy rollback
 mobile-deploy rollback --pipeline-id 99
 mobile-deploy rollback --cancel
 mobile-deploy auth login
-mobile-deploy auth login --host https://gitlab.example.com
+mobile-deploy auth login --host https://repo.ekbana.info
 mobile-deploy auth login --allow-insecure-storage
 mobile-deploy auth logout
 ```
 
 ### GitLab auth notes
 
-- MVP auth uses a Personal Access Token (PAT).
+- MVP auth uses a **Personal** Access Token (PAT) with the **`api`** scope
+  (User Settings → Personal access tokens — not only a project token).
+- Default host is `https://gitlab.com`. For self-hosted GitLab you **must** pass
+  `--host`, e.g. `mobile-deploy auth login --host https://repo.ekbana.info`.
 - Tokens are never printed.
 - By default, tokens are stored in OS secure storage (Keychain / Credential
   Manager / libsecret) via `native_storage`.
@@ -106,6 +109,7 @@ mobile-deploy auth logout
   `--allow-insecure-storage` or interactive confirmation when secure storage
   is unavailable.
 - Do not store tokens in `mobile_deploy.yaml`.
+- Full notes: [docs/GUIDE.md](docs/GUIDE.md) → “GitLab auth (PAT)”.
 - Deferred follow-ups (OAuth, etc.): [docs/FUTURE.md](docs/FUTURE.md).
 
 ## Global options

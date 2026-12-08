@@ -26,12 +26,21 @@ Then use the CLI inside your Flutter apps (do not clone this repo into each app)
 
 ```bash
 cd path/to/flutter/app
-mobile-deploy auth login    # required once per machine
+# gitlab.com:
+mobile-deploy auth login
+# self-hosted (example):
+# mobile-deploy auth login --host https://repo.ekbana.info
 mobile-deploy init          # if the app is not configured yet
 mobile-deploy setup
 mobile-deploy doctor
 mobile-deploy deploy --platform android --dry-run
 ```
+
+**Self-hosted GitLab:** default host is `https://gitlab.com`. Always pass
+`--host https://your-gitlab` (e.g. `https://repo.ekbana.info`) or login fails
+with a rejected-token error. Create a **Personal** access token with the **`api`**
+scope (User Settings → Personal access tokens). Details:
+[GUIDE.md](GUIDE.md) → “GitLab auth (PAT)”.
 
 See [GUIDE.md](GUIDE.md) → “New laptop / new device” and “New live Flutter project”.
 
