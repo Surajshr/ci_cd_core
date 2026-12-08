@@ -21,6 +21,8 @@ export 'src/generators/generation_result.dart';
 export 'src/generators/generator.dart';
 export 'src/integrations/gitlab/gitlab_auth_service.dart';
 export 'src/integrations/gitlab/gitlab_exceptions.dart';
+export 'src/integrations/gitlab/gitlab_models/gitlab_created_runner.dart';
+export 'src/integrations/gitlab/gitlab_runner_service.dart';
 export 'src/models/deploy_result.dart';
 export 'src/models/project_config.dart';
 export 'src/models/project_info.dart';

@@ -45,6 +45,7 @@ void main() {
     expect(output, contains('doctor'));
     expect(output, contains('deploy'));
     expect(output, contains('rollback'));
+    expect(output, contains('runner'));
     expect(output, contains('auth'));
   });
 

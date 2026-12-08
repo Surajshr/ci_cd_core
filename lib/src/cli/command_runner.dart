@@ -28,6 +28,7 @@ import 'commands/deploy_command.dart';
 import 'commands/doctor_command.dart';
 import 'commands/init_command.dart';
 import 'commands/rollback_command.dart';
+import 'commands/runner/runner_command.dart';
 import 'commands/setup_command.dart';
 import 'commands/status_command.dart';
 import 'commands/validate_command.dart';
@@ -132,6 +133,7 @@ class MobileDeployCommandRunner extends CommandRunner<int> {
     addCommand(DoctorCommand(context));
     addCommand(DeployCommand(context));
     addCommand(RollbackCommand(context));
+    addCommand(RunnerCommand(context));
     addCommand(AuthCommand(context));
   }
 

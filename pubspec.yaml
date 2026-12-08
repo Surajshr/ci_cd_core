@@ -2,7 +2,7 @@ name: mobile_deploy
 description: >
   CLI engine for simplifying Flutter mobile CI/CD configuration with
   GitLab and Fastlane.
-version: 0.13.1
+version: 0.14.0
 # repository: https://github.com/example/mobile_deploy
 
 environment:

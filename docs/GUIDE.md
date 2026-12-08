@@ -1,6 +1,6 @@
 # mobile-deploy — Project Guide
 
-Version **0.13.1**. CLI for Flutter mobile CI/CD with **GitLab** and **Fastlane**.
+Version **0.14.0**. CLI for Flutter mobile CI/CD with **GitLab** and **Fastlane**.
 
 This guide covers what we built, how to use it, how to run it on a live project,
 and what is planned next.
@@ -153,6 +153,29 @@ you usually only need: install CLI → `auth login` → `doctor` / `deploy`.
 
 Full live checklist: [SMOKE.md](SMOKE.md).
 
+### Create a GitLab runner from the CLI (Mac still registers locally)
+
+You prepare Xcode / Flutter / Fastlane / `gitlab-runner` **on the Mac yourself**.
+The CLI can create the runner **in GitLab** and print the one-time register command:
+
+```bash
+# PAT must include create_runner scope (and api).
+mobile-deploy auth login --host https://repo.ekbana.info
+
+cd path/to/flutter/app   # needs mobile_deploy.yaml with gitlab.project_id
+mobile-deploy runner create --platform ios
+# tags default to macos,ios — matches generated iOS jobs
+
+# Or Android Linux runner:
+# mobile-deploy runner create --platform android
+
+# Or shared group runner:
+# mobile-deploy runner create --group-id 123 --platform ios
+```
+
+Copy the printed token and run the shown `gitlab-runner register ...` **on the Mac**,
+then start the runner service. The CLI does not install software on the Mac.
+
 ### GitLab auth (PAT) — gitlab.com and self-hosted
 
 Default host is **`https://gitlab.com`**. If your GitLab is self-hosted (for
@@ -179,7 +202,8 @@ mobile-deploy auth login --host https://repo.ekbana.info
 |-------|---------|
 | **`api`** | **Yes** — required for login, setup, variables, pipelines |
 | `read_user` | Optional (fine to include) |
-| `create_runner` / `manage_runner` | Optional — not required for CLI login |
+| **`create_runner`** | Required for `mobile-deploy runner create` |
+| `manage_runner` | Optional |
 | `read_api` alone | Usually **not** enough for setup/deploy |
 
 After login succeeds, the host + token are stored locally (OS secure storage by
@@ -271,6 +295,7 @@ build:
 | `validate` / `doctor` | Local (+ optional remote) checks; `--strict` for CI |
 | `deploy` | Trigger GitLab pipeline; `--wait`, `--track` |
 | `rollback` | Retry or cancel a pipeline |
+| `runner create` | Create GitLab runner config; print Mac `gitlab-runner register` command |
 
 ### Useful flags
 

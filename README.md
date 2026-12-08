@@ -2,7 +2,7 @@
 
 CLI engine that simplifies Flutter mobile CI/CD configuration for **GitLab** and **Fastlane**.
 
-**Current version:** `0.13.1`  
+**Current version:** `0.14.0`  
 **Repository:** [https://github.com/Surajshr/ci_cd_core](https://github.com/Surajshr/ci_cd_core)
 
 ## Documentation
@@ -90,6 +90,9 @@ mobile-deploy deploy --ref main
 mobile-deploy rollback
 mobile-deploy rollback --pipeline-id 99
 mobile-deploy rollback --cancel
+mobile-deploy runner create --platform ios
+mobile-deploy runner create --platform android
+mobile-deploy runner create --group-id 123 --platform ios
 mobile-deploy auth login
 mobile-deploy auth login --host https://repo.ekbana.info
 mobile-deploy auth login --allow-insecure-storage

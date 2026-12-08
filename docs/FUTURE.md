@@ -13,6 +13,7 @@ Full product narrative: [GUIDE.md](GUIDE.md).
 - [x] `deploy --wait`, CI/Fastlane hardening, smoke + install docs
 - [x] UX polish (status/doctor, exit codes, non-interactive login)
 - [x] Play tracks, TestFlight groups, flavor/scheme UX, `deploy --track`, pipeline `rollback`
+- [x] `runner create` — GitLab API runner config + printed Mac register command
 
 ## Planned next
 
