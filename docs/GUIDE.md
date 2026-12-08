@@ -8,6 +8,7 @@ and what is planned next.
 | Doc | Purpose |
 |-----|---------|
 | [INSTALL.md](INSTALL.md) | Install, packaging, exit codes |
+| [SETUP_PROMPTS.md](SETUP_PROMPTS.md) | Every `setup` prompt explained + common errors |
 | [SMOKE.md](SMOKE.md) | Real-project checklist |
 | [FUTURE.md](FUTURE.md) | Deferred / roadmap items |
 
@@ -229,6 +230,7 @@ mobile-deploy auth login
 
 # 4) Configure project, generate CI/Fastlane, optionally provision variables
 mobile-deploy setup
+# Confused by a prompt? See docs/SETUP_PROMPTS.md (Play JSON, keystore, ASC, Match, …)
 # Non-interactive example:
 # mobile-deploy setup --no-interactive --project-id 123 \
 #   --android-distribution beta --android-flavor prod \
@@ -333,6 +335,9 @@ Follow this sequence on a real Flutter app with a GitLab remote.
    ```bash
    mobile-deploy setup
    ```
+
+   What each secret/prompt means (and what you can skip):
+   **[SETUP_PROMPTS.md](SETUP_PROMPTS.md)**.
 
    Commit generated files (`.gitlab-ci.yml`, `fastlane/`, examples) when ready.
    Prefer renaming `Gemfile.example` → `Gemfile` and committing it.

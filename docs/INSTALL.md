@@ -1,6 +1,7 @@
 # Install & packaging
 
-Narrative guide (what / how / live / future): [GUIDE.md](GUIDE.md).
+Narrative guide (what / how / live / future): [GUIDE.md](GUIDE.md).  
+Setup prompts & errors: [SETUP_PROMPTS.md](SETUP_PROMPTS.md).
 
 ## Requirements
 

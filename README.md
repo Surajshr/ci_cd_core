@@ -10,6 +10,7 @@ CLI engine that simplifies Flutter mobile CI/CD configuration for **GitLab** and
 | Doc | Description |
 |-----|-------------|
 | **[docs/GUIDE.md](docs/GUIDE.md)** | What we built, how to use it, live projects, future plan |
+| **[docs/SETUP_PROMPTS.md](docs/SETUP_PROMPTS.md)** | What each setup prompt means + common errors |
 | [docs/INSTALL.md](docs/INSTALL.md) | Install, packaging, exit codes |
 | [docs/SMOKE.md](docs/SMOKE.md) | Real-project smoke checklist |
 | [docs/FUTURE.md](docs/FUTURE.md) | Roadmap and security forever-rules |
