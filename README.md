@@ -4,8 +4,7 @@ CLI engine that simplifies Flutter mobile CI/CD configuration for GitLab and Fas
 
 ## Status
 
-**Phase 9 complete.** Post-phase: secure auth, deploy harden, UX polish,
-Play tracks / TestFlight groups / flavors UX, and pipeline rollback helpers.
+
 
 See [docs/SMOKE.md](docs/SMOKE.md), [docs/INSTALL.md](docs/INSTALL.md), and
 [docs/FUTURE.md](docs/FUTURE.md).
